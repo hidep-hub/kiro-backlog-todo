@@ -1,0 +1,32 @@
+// ワークスペースを開いたら自動でダッシュボードを起動するタスク。
+//
+// 使い方: この内容を対象ワークスペースの .vscode/tasks.json に貼る
+//         （既に tasks.json がある場合は "tasks" 配列に1要素だけ追加する）。
+//
+// 初回のみ VS Code / Kiro から
+//   「このフォルダのタスクの自動実行を許可しますか？」
+// と聞かれるので許可する。
+//
+// ※ ダッシュボードは1ユーザー1プロセスで十分。複数のワークスペースに
+//    このタスクを入れると同じポートで二重起動しようとして片方が
+//    EADDRINUSE で失敗する。自動起動タスクは「いつも最初に開くワークスペース」
+//    1つだけに入れるか、setup.ps1 -Autostart でWindowsスタートアップに
+//    登録する方式にするのがおすすめ。
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Backlog Dashboard",
+      "type": "shell",
+      "command": "node server.js",
+      "options": {
+        "cwd": "${userHome}/.kiro/powers/kiro-backlog-todo/backlog-dashboard"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    }
+  ]
+}

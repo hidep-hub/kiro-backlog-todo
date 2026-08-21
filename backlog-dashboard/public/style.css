@@ -1,0 +1,4835 @@
+/* --- Reset & Base --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* --- Theme Variables --- */
+:root,
+[data-theme="dark"] {
+  --bg: #1e1e2e;
+  --surface: #2a2a3c;
+  --card: #363649;
+  --card-hover: #3e3e54;
+  --text: #e0e0e8;
+  --text-muted: #9a9ab0;
+  --accent: #7c8fff;
+  --border: #444460;
+  --col-gap: 12px;
+  --radius: 8px;
+  --badge-done-bg: #1a3a2a;
+  --badge-done-fg: #6fcf97;
+  --badge-progress-bg: #2a3a1a;
+  --badge-progress-fg: #b8d87c;
+  --badge-numerator-bg: #3a4a2a;
+  --badge-denominator-bg: #2a2a3c;
+  --modal-overlay: rgba(0, 0, 0, 0.6);
+  --tag-project-bg: #1a2a3a;
+  --tag-project-fg: #a8d8ea;
+  --tag-category-bg: #2a1a3a;
+  --tag-category-fg: #c8a8ea;
+  --compact-card-bg: #2e2e3e;
+  --compact-card-hover: #343446;
+  --drop-highlight: rgba(124, 143, 255, 0.08);
+  /* KT-122: ヘッダー(.header)の実測高さ。JS(ResizeObserver)側で動的に更新される。
+     JS実行前のフォールバック値としてデフォルトを入れておく。 */
+  --header-h: 71px;
+  /* KT-172: フッター（実行中ステータスバー）の実測高さ。JS側で動的に更新される。 */
+  --statusbar-h: 34px;
+}
+
+[data-theme="light"] {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --card: #f0f1f4;
+  --card-hover: #e4e6eb;
+  --text: #1a1a2e;
+  --text-muted: #6b6b80;
+  --accent: #4c5fd5;
+  --border: #d8dae0;
+  --badge-done-bg: #d4edda;
+  --badge-done-fg: #28a745;
+  --badge-progress-bg: #fff3cd;
+  --badge-progress-fg: #856404;
+  --badge-numerator-bg: #d1ecf1;
+  --badge-denominator-bg: #e9ecef;
+  --modal-overlay: rgba(0, 0, 0, 0.3);
+  --tag-project-bg: #d6eaf8;
+  --tag-project-fg: #1a5276;
+  --tag-category-bg: #e8daef;
+  --tag-category-fg: #6c3483;
+  --compact-card-bg: #e8e9ec;
+  --compact-card-hover: #dddee2;
+  --drop-highlight: rgba(76, 95, 213, 0.08);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: auto;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* --- Header --- */
+/* KT-171: ワークスペースバッジが増えると折り返しでヘッダが縦に伸びる問題への対応。
+   ヘッダを「上段(タイトル+機能ボタン群)」「下段(ワークスペースバッジ専用の横一列)」の
+   2ブロック構成に変更し、バッジは横幅を使い切って折り返しを最小限にする。 */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header h1 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* KT-123: ヘッダタイトル左のアプリアイコン＋2行タイトル（テーマ共通で白バック固定） */
+.app-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* KT-170: ロゴクリックでGitLabリポジトリを別ウインドウで開くリンク */
+.app-logo-link {
+  display: inline-flex;
+  line-height: 0;
+  border-radius: 4px;
+  transition: opacity 0.15s ease, outline-color 0.15s ease;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.app-logo-link:hover {
+  opacity: 0.85;
+  outline-color: var(--accent, #6366f1);
+}
+
+.app-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.app-title-line1 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.app-title-line2 {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #4d93c2;
+  letter-spacing: 0.01em;
+}
+
+/* KT-170: Kiro版であることを示すブランディング。公式ロゴの紫(#9046FF)に合わせて
+   "Dashboard"の文字色を変更する（テーマ共通で固定色） */
+.app-title-kiro {
+  color: #9046ff;
+}
+
+/* KT-171: ワークスペースバッジ専用の行。横幅を使い切って折り返しを最小限にする */
+.header-workspaces {
+  display: flex;
+}
+
+.project-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.proj-badge {
+  font-size: 0.6rem;
+  font-weight: 500;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2px 8px;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: opacity 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.proj-badge:hover {
+  border-color: var(--accent, #6366f1);
+}
+
+.proj-badge.active {
+  border-color: var(--accent, #6366f1);
+  background: var(--accent, #6366f1);
+  color: #fff;
+}
+
+.proj-badge.active .proj-badge-count {
+  background: #fff;
+  color: var(--accent, #6366f1);
+}
+
+.proj-badge.dimmed {
+  opacity: 0.8;
+}
+
+/* KT-094: 今いるワークスペースの恒久マーカー（フィルタ切替に関わらず表示） */
+.proj-badge.home {
+  border-color: #ffb347;
+  box-shadow: 0 0 0 1px #ffb347 inset;
+}
+
+.proj-badge.home.active {
+  border-color: #ffb347;
+  box-shadow: 0 0 0 2px #ffb347 inset;
+}
+
+.proj-badge-home {
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.proj-badge-count {
+  background: var(--accent, #6366f1);
+  color: #fff;
+  font-size: 0.55rem;
+  font-weight: 700;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* KT-172: 実行中タスクがあるワークスペースは、数字バッジを回転スピナーに置き換える。
+   円形の枠は既存の.proj-badge-countを流用し、中身だけ数字→回転リングに差し替える。 */
+.proj-badge-count.proj-badge-running {
+  background: transparent;
+  padding: 0;
+}
+
+.proj-badge-spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-left: auto;
+  flex-wrap: wrap;
+  /* KT-171: flex-shrink:0だと自身の内容分だけ幅を確保してしまい、header-top側で
+     はみ出し（横スクロール）が発生する。min-width:0で縮小を許可し、
+     幅が足りない時はflex-wrapで内部的に複数行へ折り返す。 */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* KT-171: 機能ボタンを意味のあるまとまりでグルーピング（検索/一覧、取り込み系、表示モード、設定系...） */
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+}
+
+.control-group:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.status {
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text-muted);
+}
+
+.status.connected {
+  background: var(--badge-done-bg);
+  color: var(--badge-done-fg);
+}
+
+.status.disconnected {
+  background: #3a1a1a;
+  color: #f07070;
+}
+
+/* --- Filter & Theme Controls --- */
+.filter-select,
+.theme-select {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+}
+
+.filter-select:focus,
+.theme-select:focus {
+  border-color: var(--accent);
+}
+
+.settings-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.settings-btn:hover {
+  background: var(--card);
+  color: var(--text);
+}
+
+/* --- Board (Kanban) --- */
+.board {
+  display: flex;
+  gap: var(--col-gap);
+  padding: 16px;
+  /* KT-179: 以前はcolumn-body側にpadding-bottom(統計バー分)+max/min-heightを
+     100vhベースのマジックナンバーで指定していたが、ヘッダー実測高さとのズレでページ全体
+     が縦スクロール可能になってしまった。.board自体の高さを「ヘッダー〜フッターの間」
+     ぴったりに固定し、box-sizing:border-boxでpaddingも含めて収める。
+     これにより.boardの下端＝フッター(実行中ステータスバー)の直前になるため、
+     padding-bottomでの余白確保は不要（フッターは常時表示のためstatusbar-hは常に有効）。 */
+  padding-bottom: 16px;
+  height: calc(100vh - var(--header-h, 71px) - var(--statusbar-h, 34px));
+  /* KT-108: レーンOFF時も、カラム同士の背景枠を最も長いカラムに揃える（board-matrixと同じ考え方）。
+     KT-179で.boardに明示的な高さを与えたため、align-items:stretchで各カラムがその高さ
+     いっぱいに揃う（タスクが少ない/0件でも下端まで枠が伸びる）。 */
+  align-items: stretch;
+}
+
+/* --- Column --- */
+.column {
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  /* KT-122: overflow:hiddenがあると、この要素自身がposition:stickyの基準（スクロール
+     コンテナ）になってしまい、column-headerがページスクロールに対して固定されなくなる
+     （KT-064のmini-colと同じ罠）。visibleにしてsticky基準をページ(ビューポート)に持ち上げる。 */
+  overflow: visible;
+}
+
+.column-header {
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* KT-122: column-body(max-height指定)の高さとヘッダー実高さの誤差等で、ページ全体が
+     わずかに縦スクロール可能になるケースがある。その際にステータス見出し（進行中/未着手...）
+     が流れて見えなくなる問題への対応。ヘッダー(.header, position:sticky top:0)の直下に固定。 */
+  position: sticky;
+  top: var(--header-h);
+  z-index: 4;
+  background: var(--surface);
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+}
+
+.column-header .count {
+  font-size: 0.7rem;
+  background: var(--card);
+  padding: 2px 7px;
+  border-radius: 10px;
+  color: var(--text-muted);
+}
+
+.limit-input {
+  width: 36px;
+  height: 20px;
+  font-size: 0.65rem;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--text);
+  padding: 1px 2px;
+  -moz-appearance: textfield;
+}
+.limit-input::-webkit-outer-spin-button,
+.limit-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.count-total {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.column-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  /* KT-179: .column自体が.board(高さ固定)の中でstretchされるため、
+     column-bodyはflex:1で「column-header以外の残り全部」を占める。
+     タスクが少ない/0件でも枠は下端まで伸び、タスクが多い時だけこの要素内でスクロールする。
+     （100vhベースのmax/min-height指定はヘッダー実測高さとズレてページ全体スクロールの
+     原因になったため撤去） */
+  flex: 1 1 auto;
+  min-height: 0;
+  /* KT-122: 親.columnをoverflow:visibleにしたため、角丸のクリッピングを自身で担う */
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+}
+
+/* --- Card --- */
+.card {
+  background: var(--card);
+  border-radius: 6px;
+  padding: 10px 12px;
+  transition: background 0.15s;
+  cursor: default;
+  border-left: 3px solid transparent;
+}
+
+.card:hover {
+  background: var(--card-hover);
+}
+
+.card-id {
+  font-size: 0.7rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-title {
+  font-size: 0.82rem;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+
+.card-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.card-tag {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+.card-tag.project {
+  color: var(--tag-project-fg);
+  background: var(--tag-project-bg);
+}
+
+.card-tag.category {
+  color: var(--tag-category-fg);
+  background: var(--tag-category-bg);
+}
+
+/* --- Project Colors (border-left) --- */
+.card[data-project="mcp-gateway"] { border-left-color: #7cb3ff; }
+.card[data-project="GROWI-mcp"] { border-left-color: #7cffb3; }
+.card[data-project="playground"] { border-left-color: #ffb37c; }
+.card[data-project="kiro-todo"] { border-left-color: #ff7cb3; }
+
+/* KT-054: 実行中グロー/回転ボーダーの色をプロジェクトカラーに合わせる */
+.card[data-project="mcp-gateway"] { --running-color: #7cb3ff; }
+.card[data-project="GROWI-mcp"] { --running-color: #7cffb3; }
+.card[data-project="playground"] { --running-color: #ffb37c; }
+.card[data-project="kiro-todo"] { --running-color: #ff7cb3; }
+
+/* --- Scrollbar --- */
+.column-body::-webkit-scrollbar {
+  width: 4px;
+}
+.column-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+
+/* --- Responsive --- */
+@media (max-width: 800px) {
+  .board {
+    flex-direction: column;
+  }
+  .column {
+    max-width: 100%;
+  }
+}
+
+/* --- Compact Column (完了カラム等) --- */
+.column-compact {
+  min-width: 180px;
+  max-width: 240px;
+}
+
+.column-compact .column-body {
+  gap: 4px;
+}
+
+.card-compact {
+  padding: 6px 8px;
+  border-left-width: 2px;
+  background: var(--compact-card-bg);
+  opacity: 0.75;
+}
+
+.card-compact:hover {
+  background: var(--compact-card-hover);
+  opacity: 0.85;
+}
+
+.card-compact .card-id {
+  font-size: 0.62rem;
+  margin-bottom: 1px;
+  color: var(--text-muted);
+}
+
+.card-compact .card-title {
+  font-size: 0.75rem;
+  margin-bottom: 3px;
+  line-height: 1.2;
+  color: var(--text-muted);
+}
+
+.card-compact .card-meta {
+  gap: 4px;
+}
+
+.card-compact .card-tag {
+  font-size: 0.6rem;
+  padding: 1px 4px;
+  color: var(--text-muted);
+}
+
+/* --- 親EPICインライン（KT-072）: ID行に「｜ ⧉ 親番号（親タイトル…）」を並べる --- */
+/* 並び: 子タスクID ｜ ⧉親マーク 親番号（親タイトル…） */
+.card-id .card-parent {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;            /* 子(parent-title)のellipsisを効かせる */
+  flex: 1 1 auto;
+  font-weight: 400;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.card-parent .parent-sep {
+  flex: none;
+  opacity: 0.45;
+  margin: 0 1px;
+}
+
+.card-parent .parent-icon {
+  flex: none;
+  opacity: 0.8;
+}
+
+.card-parent .parent-id {
+  flex: none;              /* 番号は省略しない */
+  color: var(--accent);
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.card-parent .parent-title {
+  overflow: hidden;
+  text-overflow: ellipsis; /* 長いタイトルは … で省略 */
+  white-space: nowrap;
+  min-width: 0;
+  opacity: 0.75;
+}
+
+.card-parent:hover .parent-id,
+.card-parent:hover .parent-title {
+  text-decoration: underline;
+  opacity: 1;
+}
+
+/* --- 子タスクの一時ハイライト（KT-072）: 親リンクから開いた時に数秒フラッシュ --- */
+.card-flash {
+  animation: card-flash-anim 0.9s ease-in-out 0s 3;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes card-flash-anim {
+  0%   { box-shadow: 0 0 0 0 transparent; background: var(--card-hover); }
+  50%  { box-shadow: 0 0 10px 2px var(--accent); background: var(--card-hover); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* --- 完了カラム「他N件」まとめカード --- */
+.card-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  border-left-color: transparent;
+  border-style: dashed;
+  border-width: 1px;
+  border-color: var(--border);
+  background: transparent;
+  opacity: 0.7;
+  text-align: center;
+  transition: opacity 0.12s ease, background 0.12s ease;
+}
+
+.card-summary:hover {
+  opacity: 1;
+  background: var(--compact-card-hover);
+}
+
+.card-summary .summary-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.card-summary .summary-chevron {
+  font-size: 0.7rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.card-summary-collapse .summary-label {
+  color: var(--accent);
+}
+
+/* --- Epic Card & Badge (GitHub-style pill) --- */
+.card-epic {
+  border-left-color: var(--accent);
+}
+
+/* Epic = 親タスク: 背面に2枚のカードを重ねて「集合体」を表現
+   box-shadowでカード自身の背後に段違いのカードを描画する（z-index不使用で確実に表示） */
+.card-epic:not(.card-compact) {
+  box-shadow:
+    4px -4px 0 -1px var(--card),   /* 1枚目の面 */
+    4px -4px 0 0 var(--border),    /* 1枚目の枠線 */
+    8px -8px 0 -1px var(--card),   /* 2枚目の面 */
+    8px -8px 0 0 var(--border);    /* 2枚目の枠線 */
+  margin-top: 8px;   /* 上にずれる分の余白を確保 */
+  margin-right: 8px; /* 右にずれる分の余白を確保 */
+}
+
+/* Epicハブアイコン（⧉） */
+.epic-icon {
+  font-size: 0.82rem;
+  line-height: 1;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  border-radius: 10px;
+  overflow: hidden;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.card-badge .badge-num {
+  padding: 2px 5px;
+  background: var(--badge-numerator-bg);
+  color: var(--badge-progress-fg);
+}
+
+.card-badge .badge-den {
+  padding: 2px 5px;
+  background: var(--badge-denominator-bg);
+  color: var(--text-muted);
+}
+
+.card-badge.badge-done .badge-num {
+  background: var(--badge-done-bg);
+  color: var(--badge-done-fg);
+}
+
+.card-badge.badge-done .badge-den {
+  background: var(--badge-done-bg);
+  color: var(--badge-done-fg);
+  opacity: 0.7;
+}
+
+/* --- Clickable Card --- */
+.card-clickable {
+  cursor: pointer;
+}
+
+.card-clickable:hover {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* --- Drag & Drop --- */
+.card-draggable {
+  cursor: grab;
+}
+
+.card-draggable:active {
+  cursor: grabbing;
+}
+
+.card-dragging {
+  opacity: 0.3;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.column-body.drop-over {
+  background: var(--drop-highlight);
+  border: 2px dashed var(--accent);
+  border-radius: 6px;
+  transition: background 0.2s, border 0.2s;
+}
+
+/* --- Drop Position Indicators --- */
+.card-drop-above {
+  border-top: 2px solid var(--accent);
+  margin-top: -1px;
+}
+
+.card-drop-below {
+  border-bottom: 2px solid var(--accent);
+  margin-bottom: -1px;
+}
+
+/* KT-128: カード中央にドロップ＝「親につける」のフィードバック。枠を光らせて分かりやすくする */
+.card-drop-attach {
+  outline: 2px solid #4a9d7a;
+  outline-offset: -2px;
+  box-shadow: 0 0 8px rgba(74, 157, 122, 0.6);
+  border-radius: 6px;
+}
+
+/* --- Card Detail Modal --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--modal-overlay);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+}
+
+.modal-overlay.modal-visible {
+  display: flex;
+}
+
+/* KT-112: 詳細/EPICモーダル(z-index:1000)の上に重ねて開く二次モーダル
+   （子タスク追加フォーム・子タスク詳細スタックモーダル・ワークスペース作成フォーム）。
+   同一z-indexだとDOM追加順で背面に隠れる不具合があったため、一段手前に固定する。
+   確認ダイアログ(.confirm-overlay: 1100)よりは低くして、確認は常に最前面を保つ。 */
+.modal-overlay.modal-overlay-secondary {
+  z-index: 1050;
+}
+
+.modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 520px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  animation: modalSlideIn 0.2s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+
+.modal-close:hover {
+  background: var(--card);
+  color: var(--text);
+}
+
+/* --- Confirm Dialog (KT-096): window.confirm/alert がWebview環境で反応しないため自前実装 --- */
+.confirm-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--modal-overlay);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100; /* 詳細モーダルより手前 */
+  backdrop-filter: blur(2px);
+}
+
+.confirm-overlay.confirm-visible {
+  display: flex;
+}
+
+.confirm-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  max-width: 360px;
+  width: 90%;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  animation: modalSlideIn 0.2s ease-out;
+}
+
+.confirm-message {
+  margin: 0 0 16px;
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.confirm-actions button {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.confirm-cancel-btn:hover {
+  opacity: 0.8;
+}
+
+/* デフォルトは通常アクセントカラー（KT-102: ワークスペースを開く等の破壊的でない確認用） */
+.confirm-ok-btn {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.confirm-ok-btn:hover {
+  opacity: 0.85;
+}
+
+/* 削除など破壊的操作の確認は赤で強調（KT-096） */
+.confirm-danger .confirm-ok-btn {
+  background: #e53e3e;
+  border-color: #e53e3e;
+}
+
+.confirm-notice-only .confirm-ok-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Modal body styles */
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.detail-id {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.detail-status {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--text-muted);
+}
+
+.detail-tag {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.detail-tag.project {
+  background: var(--tag-project-bg);
+  color: var(--tag-project-fg);
+}
+
+.detail-tag.category {
+  background: var(--tag-category-bg);
+  color: var(--tag-category-fg);
+}
+
+.detail-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.detail-section {
+  margin-bottom: 14px;
+}
+
+.detail-section h4 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.detail-section p {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* KT-110: 説明文が長い場合、枠付きスクロール領域にして
+   アーティファクト・情報セクションとのバランスを崩さないようにする。
+   閾値はapp.js側のDESC_SCROLL_THRESHOLDで判定し、超えた時のみこのクラスが付く。 */
+.detail-desc.detail-desc-scroll {
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: var(--bg);
+}
+
+.detail-desc-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.detail-desc-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.detail-children {
+  list-style: none;
+  padding: 0;
+}
+
+.detail-children li {
+  font-size: 0.8rem;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.detail-children li:last-child {
+  border-bottom: none;
+}
+
+.detail-meta {
+  list-style: none;
+  padding: 0;
+}
+
+.detail-meta li {
+  font-size: 0.8rem;
+  padding: 3px 0;
+  color: var(--text);
+}
+
+.detail-meta li strong {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* --- Artifacts Section --- */
+.detail-artifacts {
+  list-style: none;
+  padding: 0;
+}
+
+.artifact-item {
+  font-size: 0.8rem;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.artifact-item code {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.75rem;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.artifact-copy-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 5px;
+  cursor: pointer;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  transition: opacity 0.15s, background 0.15s;
+  color: var(--text);
+}
+
+.artifact-copy-btn:hover {
+  opacity: 1;
+  background: var(--card-hover);
+}
+
+.artifact-copy-btn.copied {
+  opacity: 1;
+  color: var(--badge-done-fg);
+}
+
+/* --- Artifact Indicator on Card --- */
+.artifact-indicator {
+  font-size: 0.65rem;
+  opacity: 0.7;
+  padding: 1px 3px;
+}
+
+/* --- Back Navigation (child detail → parent) --- */
+.detail-back-nav {
+  margin-bottom: 10px;
+}
+
+.detail-back-nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.78rem;
+  opacity: 0.8;
+  transition: opacity 0.15s;
+}
+
+.detail-back-nav a:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* --- Child Modal (stacked on top of parent modal) --- */
+.child-modal-overlay {
+  z-index: 1100;
+}
+
+.child-modal-content {
+  max-width: 520px;
+}
+
+/* --- Modal Wide (Epic mini-board) --- */
+/* KT-064: Epicモーダルはタイトル固定＋単一スクロール構成。
+   modal-content 自体はスクロールさせず（overflow:hidden）、内部の .epic-scroll だけを
+   スクロールさせることで、タイトル(detail-header/detail-title)は常に見えるようにする。 */
+.modal-content.modal-wide {
+  max-width: 860px;
+  width: 95%;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  overflow: hidden;
+}
+
+.modal-content.modal-wide .modal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* タイトル帯（固定・スクロールしない） */
+.modal-content.modal-wide .detail-header,
+.modal-content.modal-wide .detail-title-row,
+.modal-content.modal-wide .epic-desc {
+  flex-shrink: 0;
+}
+
+/* タイトル直下は説明1行ぶん詰める（KT-019改: タイトル行ラッパーに適用） */
+.modal-content.modal-wide .detail-title-row {
+  margin-bottom: 8px;
+}
+
+/* 成果物・情報・子タスク追加・ミニボードをまとめた唯一のスクロール領域。
+   flex:1 + min-height:0 で modal-content(80vh) の残り高さに収まり、超過分をここでスクロールする。
+   ※このルールが無いと .epic-scroll が中身分だけ伸び、modal-content の overflow:hidden で
+     見切れてスクロール不能になる（KT-064 デグレ原因）。 */
+.epic-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* --- Epic 説明（固定表示・枠+スクロール） KT-110で1行省略+トグル方式(KT-064)から統一 ---
+   タイトル直下(epic-scrollの外)に固定表示する点はKT-064のレイアウトを継承。
+   枠の有無・高さは通常タスクと同じ .detail-desc / .detail-desc-scroll を流用するが、
+   EPICはミニボード分スペースが狭いため専用の閾値(EPIC_DESC_SCROLL_THRESHOLD)と
+   低めの max-height (.epic-desc-box) を用いる。 */
+.epic-desc {
+  margin-bottom: 12px;
+}
+
+.epic-desc h4 {
+  margin-bottom: 4px;
+}
+
+.epic-desc .detail-desc-scroll.epic-desc-box {
+  max-height: 90px;
+}
+
+/* --- Mini Kanban Board (inside modal) --- */
+/* KT-064: 縦スクロールは親の .epic-scroll に一本化するため、ミニボード自身はスクロールさせない
+   （overflow:visible）。カラム見出し(.mini-col-header)は .epic-scroll に対して sticky 固定される。 */
+.mini-board {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+  overflow: visible;
+  padding-bottom: 2px;
+}
+
+.mini-col {
+  flex: 1;
+  min-width: 100px;
+  background: var(--bg);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  /* KT-064: overflow:hidden だと sticky の基準がこのカラム自身になり固定が効かない。
+     visible にして sticky の基準を .mini-board（スクロール器）に持ち上げる。 */
+  overflow: visible;
+}
+
+.mini-col-header {
+  padding: 3px 6px;
+  font-size: 0.58rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  /* KT-064: スクロールしても見出しを天面に固定。カードが背後を通るので不透明背景が必須。 */
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg);
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+}
+
+.mini-col-header .count {
+  font-size: 0.52rem;
+  background: var(--card);
+  padding: 0px 3px;
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+
+.mini-col-body {
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 24px;
+}
+
+/* KT-108: フラット表示(.mini-col-body)・マトリクス表示(.mini-matrix-cell)どちらでも
+   ミニボードの子カードは同じ縮小サイズにする（マトリクス化時にサイズが戻ってしまう不具合の修正） */
+.mini-col-body .card-child,
+.mini-matrix-cell .card-child {
+  padding: 2px 4px;
+  border-left: 2px solid #6c7cdf;
+  border-radius: 3px;
+  cursor: grab;
+  background: var(--card);
+}
+
+.mini-col-body .card-child .card-id,
+.mini-matrix-cell .card-child .card-id {
+  font-size: 0.5rem;
+  margin-bottom: 0px;
+}
+
+.mini-col-body .card-child .card-title,
+.mini-matrix-cell .card-child .card-title {
+  font-size: 0.6rem;
+  margin-bottom: 1px;
+  line-height: 1.15;
+}
+
+.mini-col-body .card-child .card-meta,
+.mini-matrix-cell .card-child .card-meta {
+  gap: 2px;
+}
+
+.mini-col-body .card-child .card-tag,
+.mini-matrix-cell .card-child .card-tag {
+  font-size: 0.48rem;
+  padding: 0px 2px;
+}
+
+/* Drop highlight for mini board */
+.mini-col-body.drop-over {
+  background: var(--drop-highlight);
+  border: 1.5px dashed var(--accent);
+  border-radius: 4px;
+}
+
+/* Child card general */
+.card-child {
+  border-left-color: #6c7cdf;
+}
+
+.card-child:hover {
+  background: var(--card-hover);
+}
+
+/* Epic card in board */
+.card-epic.card-draggable {
+  cursor: grab;
+}
+
+/* --- Settings Panel (modal) --- */
+.settings-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--modal-overlay);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  backdrop-filter: blur(2px);
+}
+
+.settings-overlay.settings-visible {
+  display: flex;
+}
+
+.settings-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 400px;
+  width: 90%;
+  position: relative;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+}
+
+.settings-panel h3 {
+  font-size: 1rem;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+/* --- KT-160: 設定項目が増えて縦に伸びすぎる問題への対応。横3カラムレイアウト --- */
+.settings-panel-wide {
+  max-width: 900px;
+  width: 92%;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.settings-columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.settings-column {
+  min-width: 0;
+}
+
+.settings-column-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+@media (max-width: 860px) {
+  .settings-columns {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .settings-panel-wide {
+    max-width: 480px;
+  }
+}
+
+.settings-group {
+  margin-bottom: 16px;
+}
+
+.settings-group label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.settings-group select,
+.settings-group input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.settings-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.settings-close:hover {
+  background: var(--card);
+  color: var(--text);
+}
+
+/* --- GitLab連携セクション（Settings Panel内, KT-139） --- */
+.settings-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 18px 0 14px;
+}
+
+.gitlab-cfg-host-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+
+.gitlab-cfg-host-label {
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.68rem;
+}
+
+.gitlab-cfg-host-value {
+  color: var(--text);
+  font-family: monospace;
+  word-break: break-all;
+}
+
+.gitlab-cfg-status {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  min-height: 1.1em;
+}
+
+.gitlab-cfg-status-error {
+  color: #e5636a;
+}
+
+.gitlab-cfg-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.gitlab-cfg-save-btn {
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gitlab-cfg-save-btn:hover {
+  filter: brightness(1.08);
+}
+
+.gitlab-cfg-save-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* --- System Theme Media Query --- */
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --card: #f0f1f4;
+    --card-hover: #e4e6eb;
+    --text: #1a1a2e;
+    --text-muted: #6b6b80;
+    --accent: #4c5fd5;
+    --border: #d8dae0;
+    --badge-done-bg: #d4edda;
+    --badge-done-fg: #28a745;
+    --badge-progress-bg: #fff3cd;
+    --badge-progress-fg: #856404;
+    --badge-numerator-bg: #d1ecf1;
+    --badge-denominator-bg: #e9ecef;
+    --modal-overlay: rgba(0, 0, 0, 0.3);
+    --tag-project-bg: #d6eaf8;
+    --tag-project-fg: #1a5276;
+    --tag-category-bg: #e8daef;
+    --tag-category-fg: #6c3483;
+    --compact-card-bg: #e8e9ec;
+    --compact-card-hover: #dddee2;
+    --drop-highlight: rgba(76, 95, 213, 0.08);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --bg: #1e1e2e;
+    --surface: #2a2a3c;
+    --card: #363649;
+    --card-hover: #3e3e54;
+    --text: #e0e0e8;
+    --text-muted: #9a9ab0;
+    --accent: #7c8fff;
+    --border: #444460;
+    --badge-done-bg: #1a3a2a;
+    --badge-done-fg: #6fcf97;
+    --badge-progress-bg: #2a3a1a;
+    --badge-progress-fg: #b8d87c;
+    --badge-numerator-bg: #3a4a2a;
+    --badge-denominator-bg: #2a2a3c;
+    --modal-overlay: rgba(0, 0, 0, 0.6);
+    --tag-project-bg: #1a2a3a;
+    --tag-project-fg: #a8d8ea;
+    --tag-category-bg: #2a1a3a;
+    --tag-category-fg: #c8a8ea;
+    --compact-card-bg: #2e2e3e;
+    --compact-card-hover: #343446;
+    --drop-highlight: rgba(124, 143, 255, 0.08);
+  }
+}
+
+
+/* --- Add Task Button --- */
+.column-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.add-task-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.1s;
+  line-height: 1;
+}
+
+.add-task-btn:hover {
+  background: var(--accent);
+  color: var(--surface);
+  transform: scale(1.1);
+}
+
+/* --- Origin Mark --- */
+.origin-mark {
+  font-size: 0.6rem;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+/* --- Add Task Form (Modal) --- */
+/* KT-124: 縦積み一直線だとフォーム全体が長くなり、画面が低いと縦スクロールが出てしまう。
+   ステータス/いつやる？の2セレクトを横並びにして縦の高さを圧縮する。
+   ワークスペースは長い名前が省略されず見えるよう単独行のまま残す。そのぶんモーダル幅も広げる。 */
+.add-task-modal {
+  max-width: 460px;
+  /* 共通.modal-contentのmax-height:80vhだと、低いビューポートでわずかに超えただけで
+     内部スクロールバーが出てしまう。このフォームは元々コンパクトなので、枠自体に
+     余裕を持たせて「そもそも超えにくく」する（KT-124追加対応）。 */
+  max-height: 94vh;
+  padding: 20px 24px;
+}
+
+/* 全体的にフォントをひとまわり小さくして詰める（KT-124追加分） */
+.add-task-modal .settings-group label,
+.add-task-modal .edit-field-group label {
+  font-size: 0.68rem;
+}
+
+.add-task-modal .settings-group {
+  margin-bottom: 10px;
+}
+
+.add-task-modal .settings-group select,
+.add-task-modal .settings-group input,
+.add-task-modal .edit-field-group input[type="text"],
+.add-task-modal .edit-field-group select,
+.add-task-modal .edit-field-group textarea {
+  font-size: 0.8rem;
+  padding: 6px 9px;
+}
+
+/* 説明欄はさらに一段小さく＆低めに（縦の圧縮が目的なので最小限の入力欄で十分） */
+.add-task-modal .edit-field-group textarea.add-desc-input {
+  font-size: 0.76rem;
+  min-height: 48px;
+}
+
+.add-task-modal .edit-fields {
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.add-task-quick-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.add-task-quick-row .settings-group {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 420px) {
+  .add-task-quick-row {
+    flex-direction: column;
+  }
+}
+
+.add-form-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  color: var(--text);
+}
+
+.add-task-submit {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+/* タスク追加モーダルのみ、さらにひとまわりコンパクトに（KT-124） */
+.add-task-modal .add-form-title {
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+}
+
+.add-task-modal .add-task-submit {
+  padding: 8px;
+  font-size: 0.82rem;
+}
+
+.add-task-submit:hover {
+  opacity: 0.85;
+}
+
+
+/* --- Mini board add button (smaller) --- */
+.add-task-btn-mini {
+  width: 14px;
+  height: 14px;
+  font-size: 0.65rem;
+  border-radius: 3px;
+}
+
+
+/* --- Add Child Task Button (in modal) --- */
+.detail-add-child {
+  margin: 12px 0 4px;
+}
+
+.add-child-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px dashed var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.add-child-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+
+/* --- Workspace Action (KT-057/060) --- */
+.workspace-action {
+  margin: 12px 0 4px;
+}
+
+/* KT-118: kiro CLI未検出時の事前警告バナー（作成/起動をブロックせず注意喚起のみ） */
+.ws-cli-warning {
+  font-size: 0.78rem;
+  color: var(--today-accent, #e6a23c);
+  background: rgba(230, 162, 60, 0.12);
+  border: 1px solid rgba(230, 162, 60, 0.35);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 4px 0 8px;
+  line-height: 1.4;
+}
+
+.ws-open-btn,
+.ws-create-btn {
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.ws-open-btn {
+  background: var(--accent);
+  color: #fff;
+}
+
+.ws-create-btn {
+  background: #7c5cff;
+  color: #fff;
+}
+
+.ws-open-btn:hover,
+.ws-create-btn:hover {
+  opacity: 0.85;
+}
+
+.ws-open-btn:disabled,
+.ws-create-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* KT-094: 「今ここだよ」の非活性表示は控えめなグレーではなく暖色にして意味を伝える */
+.ws-open-btn:disabled {
+  background: #ffb347;
+  color: #4a3300;
+  opacity: 0.85;
+}
+
+.create-ws-modal {
+  max-width: 420px;
+}
+
+/* KT-061: タスク移送アクション */
+.transfer-action {
+  margin: 8px 0 4px;
+}
+
+.transfer-btn {
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  background: #4a7dbd;
+  color: #fff;
+}
+
+.transfer-btn:hover {
+  opacity: 0.85;
+}
+
+.transfer-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted, #888);
+  line-height: 1.5;
+  margin: 4px 0 12px;
+}
+
+/* KT-120: タスクの子タスク化／親から外すアクション */
+.attach-action {
+  margin: 8px 0 4px;
+}
+
+.attach-btn {
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  background: #4a9d7a;
+  color: #fff;
+}
+
+.attach-btn:hover {
+  opacity: 0.85;
+}
+
+.attach-btn.detach-btn {
+  background: #b0793f;
+}
+
+
+/* --- KT-157: Material Symbolsアイコン共通スタイル ---
+   絵文字からSVGアイコンに置き換える際、既存の font-size 指定にそのまま追従させることで
+   レイアウト崩れを防ぐ（ボタンごとのfont-size/padding調整は既存ルールを流用できる）。 */
+.ui-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.2em;
+}
+.ui-icon svg {
+  /* KT-157: 「小さく感じる」フィードバックを受けてボタンのfont-sizeより大きくする */
+  width: 1.6em;
+  height: 1.6em;
+  display: block;
+}
+/* Epic一括操作ボタンの件数バッジ（旧: 📌3 のような絵文字直後の数字表記） */
+.pin-count {
+  font-size: 0.75em;
+  margin-left: 1px;
+}
+
+/* --- Today Flag (📌 ピン) --- */
+:root,
+[data-theme="dark"] {
+  --card-today-bg: #3a2a2a;
+  --today-accent: #ff6b6b;
+  --today-border: #ff6b6b;
+}
+
+[data-theme="light"] {
+  --card-today-bg: #fff0f0;
+  --today-accent: #e53e3e;
+  --today-border: #e53e3e;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] {
+    --card-today-bg: #fff0f0;
+    --today-accent: #e53e3e;
+    --today-border: #e53e3e;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --card-today-bg: #3a2a2a;
+    --today-accent: #ff6b6b;
+    --today-border: #ff6b6b;
+  }
+}
+
+/* Card with today flag active */
+.card-today {
+  border-left-color: var(--today-border) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 107, 107, 0.25);
+  background: var(--card-today-bg);
+}
+
+.card-today:hover {
+  background: var(--card-today-bg);
+}
+
+/* Pin toggle button */
+.today-pin-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.7rem;
+  line-height: 1;
+  padding: 2px;
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 2;
+}
+
+/* Show on card hover (薄く出る) */
+.card:hover .today-pin-btn {
+  opacity: 0.3;
+}
+
+/* Hover on the button itself */
+.card .today-pin-btn:hover {
+  opacity: 0.7;
+}
+
+/* Active state (固定) */
+.today-pin-btn.pin-active {
+  opacity: 1 !important;
+  color: var(--today-accent);
+}
+
+/* Card needs position:relative for absolute pin button */
+.card {
+  position: relative;
+}
+
+/* --- KT-108: This-week pin button（今日📌ボタンの左隣に配置） --- */
+.thisweek-pin-btn {
+  position: absolute;
+  top: 6px;
+  right: 28px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.7rem;
+  line-height: 1;
+  padding: 2px;
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 2;
+}
+
+.card:hover .thisweek-pin-btn {
+  opacity: 0.3;
+}
+
+.card .thisweek-pin-btn:hover {
+  opacity: 0.7;
+}
+
+.thisweek-pin-btn.pin-active {
+  opacity: 1 !important;
+  color: var(--accent);
+}
+
+/* --- Mini board pin (smaller)。フラット表示・マトリクス表示どちらでも同じ縮小サイズにする --- */
+.mini-col-body .card-child .today-pin-btn,
+.mini-matrix-cell .card-child .today-pin-btn {
+  font-size: 0.55rem;
+  top: 2px;
+  right: 2px;
+  padding: 1px;
+}
+
+.mini-col-body .card-child .thisweek-pin-btn,
+.mini-matrix-cell .card-child .thisweek-pin-btn {
+  font-size: 0.55rem;
+  top: 2px;
+  right: 20px;
+  padding: 1px;
+}
+
+/* --- Detail modal pin button (KT-097): タイトル行に編集/削除ボタンと並べて常時表示 --- */
+.detail-pin-btn {
+  position: static;
+  flex-shrink: 0;
+  opacity: 0.65;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  line-height: 1;
+  transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.detail-pin-btn:hover {
+  opacity: 1;
+  background: var(--card);
+  border-color: var(--today-accent);
+}
+
+.detail-pin-btn.pin-active {
+  opacity: 1 !important;
+  color: var(--today-accent);
+  border-color: var(--today-accent);
+}
+
+/* --- Delete button (KT-096: 論理削除)。枠線は編集ボタンと統一して視認性を上げる --- */
+.delete-task-btn {
+  position: absolute;
+  top: 4px;
+  right: 50px; /* KT-108: 📌(6) 🗓️(28) の左隣に配置 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  line-height: 1;
+  padding: 3px;
+  border-radius: 5px;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+  z-index: 2;
+}
+
+.delete-task-btn .ui-icon svg {
+  width: 1.3em;
+  height: 1.3em;
+  display: block;
+}
+
+.card:hover .delete-task-btn {
+  opacity: 0.55;
+}
+
+.card .delete-task-btn:hover {
+  opacity: 1;
+  background: var(--card);
+  color: #e53e3e;
+  border-color: #e53e3e;
+}
+
+.delete-task-btn.delete-disabled,
+.delete-task-btn:disabled {
+  cursor: not-allowed;
+}
+
+.card:hover .delete-task-btn.delete-disabled {
+  opacity: 0.2;
+}
+
+.mini-col-body .card-child .delete-task-btn,
+.mini-matrix-cell .card-child .delete-task-btn {
+  top: 1px;
+  right: 38px; /* KT-108: 📌(2) 🗓️(20) の左隣に配置 */
+  padding: 2px;
+}
+
+.mini-col-body .card-child .delete-task-btn .ui-icon svg,
+.mini-matrix-cell .card-child .delete-task-btn .ui-icon svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* 詳細モーダル内の削除ボタン（編集✎ボタンの隣。枠線は編集ボタンと統一） */
+.delete-toggle-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  opacity: 0.65;
+  transition: opacity 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+  line-height: 1;
+}
+
+.delete-toggle-btn .ui-icon svg {
+  width: 1.6em;
+  height: 1.6em;
+  display: block;
+}
+
+.delete-toggle-btn:hover:not(:disabled) {
+  opacity: 1;
+  background: var(--card);
+  color: #e53e3e;
+  border-color: #e53e3e;
+}
+
+.delete-toggle-btn:disabled,
+.delete-toggle-btn.delete-disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* --- Today filter button in header --- */
+.today-filter-btn {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.today-filter-btn:hover {
+  color: var(--text);
+  border-color: var(--today-accent);
+}
+
+.today-filter-btn.filter-active {
+  background: var(--today-accent);
+  color: #fff;
+  border-color: var(--today-accent);
+}
+
+/* KT-133: 「今日やる」ピン総数バッジ */
+.today-pin-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--today-accent);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.today-filter-btn.filter-active .today-pin-count {
+  background: #fff;
+  color: var(--today-accent);
+}
+
+.today-pin-count:empty {
+  display: none;
+}
+
+/* --- KT-108: Swimlane toggle button in header --- */
+.swimlane-toggle-btn {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.swimlane-toggle-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.swimlane-toggle-btn.filter-active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* --- KT-191: レーンの軸セレクト（レーン表示ONのときだけ出る） --- */
+.lane-axis-select {
+  font-size: 0.72rem;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+  max-width: 160px;
+}
+
+.lane-axis-select:focus {
+  border-color: var(--accent);
+}
+
+.lane-axis-select[hidden] {
+  display: none;
+}
+
+/* KT-108: Epicミニボード内のレーン表示トグル行 */
+.mini-swimlane-toggle-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 4px 0 8px;
+}
+
+.mini-swimlane-toggle-btn {
+  font-size: 0.7rem;
+}
+
+/* --- KT-108(v1, 未使用): 旧・軽量版レーン区切り。マトリクス表示(v2)採用に伴い現在は使わないが、
+   互換のため残置（ロールバック時にすぐ戻せるように）。 --- */
+.column-body.lane-mode,
+.mini-col-body.lane-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.lane-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* KT-108: レーン間の区切りは.matrix-lane-divider（独立した水平線）で行うため、
+   ここでのborder-topは使わない（メインボードのマトリクス表示と統一）。 */
+
+.lane-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 2px 4px 6px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.lane-group-count {
+  font-size: 0.68rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0 6px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.lane-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 24px; /* 空レーンでもドロップ対象として機能する高さを確保 */
+}
+
+.lane-group-body.drop-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+  background: rgba(124, 143, 255, 0.06);
+}
+
+/* レーンごとに見出しの色分け（視認性） */
+.lane-group[data-lane="today"] .lane-group-header {
+  color: var(--today-accent);
+}
+.lane-group[data-lane="thisweek"] .lane-group-header {
+  color: var(--accent);
+}
+
+/* --- KT-108(v2): Redmine風マトリクス表示（行=レーン, 列=ステータス） --- */
+.board-matrix {
+  display: grid;
+  gap: 10px;
+  align-items: stretch; /* KT-108: 同じレーン行のセルは、最も背の高いセルに合わせて背景枠を揃える */
+  flex: 1 1 auto;
+  min-width: 0;
+  /* KT-191: KT-179で.board自体に固定高さを入れた結果、マトリクスの各行がその高さに押し込められ、
+     セル内のカードが枠外へ溢れて下のレーンに重なっていた（フラット表示は.column-bodyの
+     overflow-y:autoが受けていたが、マトリクスにはスクロールの受け皿が無かった）。
+     行を max-content にするのが要点。既定の auto だと、親に確定した高さがあって余白が無い場合に
+     トラックが min-content（=.matrix-cellのmin-height:48px）まで潰れてしまう。
+     max-content なら行はカード分だけ伸び、align-items:stretch による「同じレーンのセルの枠を
+     最も背の高いセルに揃える」（KT-108の意図）も維持できる。
+     はみ出す分はマトリクス自身で縦スクロールさせるので、ページ全体の縦スクロールは発生せず
+     KT-179の方針（カラムを画面下端まで／ページはスクロールさせない）とも両立する。 */
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.matrix-corner {
+  /* 左上の空セル（レーン見出し列とステータス見出し行の交点） */
+  /* KT-122: ステータス見出し行と同じ高さのため、一緒にsticky固定して段差を作らない */
+  /* KT-191: スクロールコンテナが.board-matrixになったため、固定位置はページヘッダー基準ではなく
+     マトリクスの上端(top:0)基準にする */
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--bg);
+}
+
+.matrix-col-header {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* KT-122: 縦スクロールした際、ステータス見出し（進行中/未着手...）が流れて見えなくなる問題への対応。
+     KT-191: スクロールコンテナを.board-matrix自身に変えたため、固定位置もマトリクス上端(top:0)基準にする
+     （以前はページスクロール前提で、ページヘッダーの高さ分だけ下げていた）。 */
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.matrix-lane-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 8px 6px;
+  position: sticky;
+  left: 0;
+}
+
+.matrix-lane-header[data-lane="today"] {
+  color: var(--today-accent);
+}
+.matrix-lane-header[data-lane="thisweek"] {
+  color: var(--accent);
+}
+
+/* --- KT-191: ワークスペース軸のレーン見出し --- */
+/* ワークスペース名は長くなりがちなので、省略せず折り返して全部見せる（縦の圧迫はセル高で吸収される）。
+   件数バッジは名前の後ろに回り込ませる。 */
+.matrix-lane-header.lane-header-project {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  row-gap: 2px;
+}
+
+.matrix-lane-header.lane-header-project .lane-label {
+  word-break: break-word;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+/* 「今いるワークスペース」のレーンはワークスペースバッジ（🏠付き）と同じ考え方で強調する */
+.matrix-lane-header[data-lane-home="true"] {
+  color: var(--accent);
+}
+
+/* ワークスペースバッジの🏠マーク（.proj-badge-home）と同じ見た目に揃える */
+.lane-home-mark,
+.lane-inbox-mark {
+  font-size: 0.7rem;
+  line-height: 1;
+  margin-right: 2px;
+}
+
+/* Inbox（未分類）レーンは振り分けの起点なので先頭に置き、通常のワークスペースより少し強めの文字色にする */
+.matrix-lane-header[data-lane-inbox="true"] {
+  color: var(--text);
+}
+
+/* KT-108: レーン折りたたみボタン（見出し左端） */
+.lane-collapse-toggle {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.7rem;
+  line-height: 1;
+  padding: 2px;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.lane-collapse-toggle:hover {
+  opacity: 1;
+}
+
+.matrix-cell {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 48px; /* 空セルでもドロップ対象として機能する高さを確保 */
+}
+
+.matrix-cell.drop-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+  background: rgba(124, 143, 255, 0.06);
+}
+
+/* KT-108: レーン間の区切り線。セルのborderではなく、グリッドの行全体を横断する独立要素として1本引く
+   （オブジェクト＝見出し/セルの枠線に依存しない、純粋な水平線） */
+.matrix-lane-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+/* KT-108: 折りたたみ中のレーン。見出しは残し、セル本体は高さゼロまで縮める */
+.matrix-lane-header.lane-collapsed {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.matrix-cell.lane-collapsed {
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* --- KT-108: Epicミニボードのマトリクス表示（メインボードと同じ「行=レーン, 列=ステータス」構造。
+   各セルが独立した背景の箱になるようにする。サイズはミニボード用に小さめ） --- */
+.mini-board-matrix {
+  display: grid;
+  gap: 6px;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+.mini-matrix-corner {
+  /* 左上の空セル */
+}
+
+.mini-matrix-col-header {
+  background: var(--bg);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 0.58rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+}
+
+.mini-matrix-lane-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.55rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 4px 3px;
+}
+
+.mini-matrix-lane-header[data-lane="today"] {
+  color: var(--today-accent);
+}
+.mini-matrix-lane-header[data-lane="thisweek"] {
+  color: var(--accent);
+}
+
+.mini-matrix-cell {
+  background: var(--bg);
+  border-radius: 4px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 28px; /* 空セルでもドロップ対象として機能する高さを確保 */
+}
+
+.mini-matrix-cell.drop-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: 1px;
+  background: rgba(124, 143, 255, 0.06);
+}
+
+/* KT-108: レーン間の独立した水平線（ミニボード用。メインボードの.matrix-lane-dividerと同じ考え方） */
+.mini-matrix-lane-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+
+/* --- Running Spinner (実行中) --- */
+.running-spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite, ring-pulse 1.6s ease-in-out infinite;
+  vertical-align: middle;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+/* KT-132: スピナークリックで実行中を止められることを示す（当たり判定を少し広げてクリックしやすくする） */
+.running-spinner-btn {
+  cursor: pointer;
+  padding: 3px;
+  margin: -3px 1px -3px -3px;
+  border-radius: 50%;
+  transition: box-shadow 0.15s ease;
+}
+
+.running-spinner-btn:hover {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* KT-054: スピナー周囲の光彩点滅（C案） プロジェクトカラーがあれば優先、無ければaccent */
+@keyframes ring-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--running-color, var(--accent)) 55%, transparent); }
+  50% { box-shadow: 0 0 4px 2px color-mix(in srgb, var(--running-color, var(--accent)) 55%, transparent); }
+}
+
+/* Detail modal header spinner (placed before the ID badge, matches card list style) */
+.detail-header .detail-spinner {
+  width: 10px;
+  height: 10px;
+  border-width: 2px;
+  margin-right: 4px;
+}
+
+/* Mini board spinner (smaller) */
+.mini-col-body .card-child .running-spinner {
+  width: 7px;
+  height: 7px;
+  border-width: 1.5px;
+  margin-right: 2px;
+}
+
+/* --- KT-054: カード縁をぐるぐる回る光（B案 v2） --- */
+/* アニメーション可能なカスタムプロパティとして角度を定義 */
+@property --border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.card.is-running {
+  /* running-color未定義（プロジェクト色が無い場合）は accent にフォールバック */
+  position: relative;
+  overflow: visible;
+  /* z-indexを明示してこのカード自身にスタッキングコンテキストを作る。
+     これがないと ::before の z-index: -1 がカードの外（祖先要素の下）まで
+     突き抜けてしまい、光る縁が他要素の背面に埋もれて見えなくなる */
+  z-index: 0;
+}
+
+.card.is-running::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 0%,
+    var(--running-color, var(--accent)) 15%,
+    transparent 35%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: border-rotate 3.5s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes border-rotate {
+  to { --border-angle: 360deg; }
+}
+
+/* ミニボードの子カードは光の幅を少し絞る（密集しているため） */
+.mini-col-body .card-child.is-running::before {
+  inset: -1.5px;
+  padding: 1.5px;
+}
+
+/* --- 完了カラム「本日完了だけ」トグル（達成感モード） --- */
+.done-today-btn {
+  font-size: 0.62rem;
+  padding: 2px 7px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.done-today-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.done-today-btn.filter-active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* 達成感カウント（本日完了だけ表示中） */
+.done-today-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--accent);
+  color: #fff;
+  padding: 2px 9px;
+  border-radius: 10px;
+}
+
+/* 本日完了ゼロのときの空状態 */
+.done-today-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 10px;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.done-today-empty-emoji {
+  font-size: 1.4rem;
+}
+
+/* ミニボードの完了カラム用（少し小さく） */
+.mini-col-header .done-today-btn {
+  font-size: 0.55rem;
+  padding: 1px 5px;
+}
+
+.mini-col-header .done-today-count {
+  font-size: 0.62rem;
+  padding: 1px 6px;
+}
+
+.done-today-empty-mini {
+  padding: 12px 6px;
+  font-size: 0.62rem;
+  gap: 4px;
+}
+
+.done-today-empty-mini .done-today-empty-emoji {
+  font-size: 1.1rem;
+}
+
+/* --- KT-019: インライン編集機能 --- */
+
+/* タイトル行: タイトル本文と編集ボタン(✎)を横並びにし、✎を右端に配置（KT-019改） */
+.detail-title-row {
+  display: flex;
+  align-items: flex-start;
+  /* KT-157: アイコン拡大(1.8em)でピン/週やる/編集/削除ボタンの幅が増え、
+     space-betweenだとタイトルが窮屈に折り返される問題が出たため、
+     ボタン群を折り返し可能にしてタイトルの最小幅を確保する */
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.detail-title-row .detail-title {
+  margin-bottom: 0;
+  flex: 1 1 100%;
+  min-width: 160px;
+}
+
+/* ピン/週やる/編集/削除ボタンをまとめて右側に寄せる（タイトルの次の行に折り返る）。
+   グループの先頭要素だけにmargin-left:autoを付けることで、ボタン同士は詰めたまま
+   グループ全体を右端に寄せる（全ボタンにautoを付けると個々が均等割りされてしまう） */
+.detail-title-row .detail-pin-btn:first-of-type {
+  margin-left: auto;
+}
+
+/* 編集ボタン（✎）: タイトル行の右端。ステータスバッジ内より視認性を上げつつ、
+   通常表示では控えめなトーンに留める（「常に主張している」感は避ける） */
+.edit-toggle-btn {
+  flex-shrink: 0;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  opacity: 0.65;
+  transition: opacity 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+  line-height: 1;
+}
+
+.edit-toggle-btn:hover {
+  opacity: 1;
+  background: var(--card);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* 編集モード本体: 通常表示のブロックと丸ごと入れ替わる */
+.edit-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.edit-field-group label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.edit-field-group input[type="text"],
+.edit-field-group select,
+.edit-field-group textarea {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.edit-field-group input[type="text"]:focus,
+.edit-field-group select:focus,
+.edit-field-group textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.edit-field-group textarea {
+  resize: vertical;
+  min-height: 70px;
+  line-height: 1.5;
+}
+
+.edit-category-other {
+  margin-top: 6px;
+}
+
+/* 保存/キャンセル操作行 */
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.edit-cancel-btn,
+.edit-save-btn {
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.edit-cancel-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.edit-cancel-btn:hover {
+  background: var(--card);
+  color: var(--text);
+}
+
+.edit-save-btn {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+}
+
+.edit-save-btn:hover {
+  opacity: 0.85;
+}
+
+.edit-save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.edit-error {
+  font-size: 0.75rem;
+  color: var(--today-accent, #e53e3e);
+  margin-top: -4px;
+}
+
+/* ============================================================
+   KT-066: タスク検索パレット（コマンドパレット型）
+   ============================================================ */
+
+/* ヘッダーの起動ボタン（today-filter-btn と同じ作法に揃える） */
+.search-open-btn {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.search-open-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+/* オーバーレイ: 詳細モーダル(2000)より前面に出す */
+.search-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--modal-overlay);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  z-index: 3000;
+  backdrop-filter: blur(2px);
+  padding: 10vh 16px 16px;
+}
+
+.search-overlay.search-visible {
+  display: flex;
+}
+
+.search-palette {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 720px;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* --- 入力行 --- */
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.search-input-icon {
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 1rem;
+  padding: 2px 0;
+  font-family: inherit;
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.search-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.search-close:hover {
+  background: var(--card);
+  color: var(--text);
+}
+
+/* --- 結果リスト --- */
+.search-results {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+.search-group {
+  padding-bottom: 4px;
+}
+
+.search-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.02em;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.search-group-home {
+  font-size: 0.8rem;
+}
+
+.search-group-count {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 6px;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+/* ヒット行はグループ見出しより右に寄せ、「どのワークスペースの下か」を字面で分かるようにする。
+   ガイド線（border-left）は暗くてほぼ見えなかったので使わず、インデント＋見出しの強調で階層を示す */
+.search-group-items {
+  padding-left: 24px;
+}
+
+/* --- ヒット行 --- */
+.search-hit {
+  padding: 7px 14px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+}
+
+.search-hit.selected {
+  background: var(--card-hover);
+  border-left-color: var(--accent);
+}
+
+.search-hit-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.search-hit-id {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.search-hit-title {
+  font-size: 0.85rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-hit-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.search-hit-meta:empty {
+  display: none;
+}
+
+.search-hit-status {
+  white-space: nowrap;
+}
+
+.search-hit-tag {
+  background: var(--card);
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+
+.search-hit-tag.category {
+  background: var(--tag-category-bg);
+  color: var(--tag-category-fg);
+}
+
+.search-hit-parent {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 320px;
+  opacity: 0.85;
+}
+
+.search-hit-snippet {
+  margin-top: 3px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-hit mark {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* --- 空状態 --- */
+.search-empty {
+  padding: 22px 18px;
+  color: var(--text-muted);
+}
+
+.search-empty-title {
+  font-size: 0.9rem;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.search-empty-tips {
+  list-style: none;
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+
+.search-empty-tips li::before {
+  content: '・';
+}
+
+.search-empty-tips code {
+  background: var(--card);
+  border-radius: 3px;
+  padding: 0 4px;
+  font-size: 0.72rem;
+}
+
+/* --- フッター --- */
+.search-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.search-footer kbd {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0 4px;
+  margin-right: 2px;
+  font-family: inherit;
+  font-size: 0.65rem;
+}
+
+.search-more {
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   KT-043: 全タスク・グリッド一覧ビュー
+   ============================================================================ */
+
+/* KT-043: 通常の詳細モーダル(1000)・通知/確認ダイアログ(1100)より背面に置く。
+   これにより (a) 通知/確認ダイアログが常にグリッドの手前に出る (b) グリッド上でID番号をクリックして開く
+   詳細/EPICモーダルが自然にグリッドの手前に重なる。検索パレット(3000)はさらに手前で変更なし。 */
+.grid-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--modal-overlay);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+}
+
+.grid-modal-overlay.modal-visible {
+  display: flex;
+}
+
+.grid-modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: 96vw;
+  height: 92vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.grid-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.grid-modal-header h3 {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.grid-search-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grid-search-input {
+  flex: 1;
+  max-width: 480px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.grid-search-clear-btn {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.grid-search-clear-btn:hover {
+  background: var(--card-hover);
+  color: var(--text);
+}
+
+.grid-modal-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.grid-modal-close:hover {
+  color: var(--text);
+}
+
+/* --- プログレスバー --- */
+.grid-progress-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.grid-progress-bar {
+  width: 320px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.grid-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.1s ease-out;
+}
+
+.grid-progress-label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* --- テーブル本体（仮想スクロール） --- */
+.grid-table-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.grid-table {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  outline: none;
+}
+
+.grid-header-row {
+  display: flex;
+  border-bottom: 2px solid var(--border);
+  background: var(--card);
+  flex-shrink: 0;
+  /* KT-043: ユーザー操作でのスクロールバーは出さないが、.grid-bodyの横スクロールに追従させるため
+     JS側から scrollLeft を設定できる状態にしておく（overflow:hiddenでもscrollLeftの代入は効く） */
+  overflow: hidden;
+}
+
+.grid-header-cell {
+  position: relative;
+  padding: 6px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.grid-filter-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.65rem;
+  padding: 0 2px;
+  margin-left: auto;
+}
+
+.grid-filter-btn:hover {
+  color: var(--text);
+}
+
+.grid-filter-active {
+  color: var(--accent);
+}
+
+.grid-resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+}
+
+.grid-resize-handle:hover {
+  background: var(--accent);
+  opacity: 0.4;
+}
+
+.grid-body {
+  flex: 1;
+  position: relative;
+  overflow: auto;
+  min-height: 0;
+}
+
+.grid-spacer {
+  position: relative;
+  width: 1px;
+}
+
+.grid-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.grid-row {
+  display: flex;
+  height: 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.grid-row-even {
+  background: var(--surface);
+}
+
+.grid-row-odd {
+  background: var(--bg);
+}
+
+.grid-row-child {
+  background: color-mix(in srgb, var(--surface) 85%, var(--bg) 15%);
+}
+
+.grid-cell {
+  padding: 4px 8px;
+  font-size: 0.82rem;
+  color: var(--text);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  outline: none;
+}
+
+.grid-cell-focused {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.grid-cell[data-editable] {
+  cursor: text;
+}
+
+/* --- タイトル列（ツリー表現） --- */
+.grid-tree-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.grid-tree-toggle {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.75rem;
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.grid-tree-toggle:hover {
+  color: var(--text);
+}
+
+.grid-tree-leaf {
+  color: color-mix(in srgb, var(--text-muted) 70%, var(--accent) 30%);
+  font-size: 0.75rem;
+  width: 16px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.grid-tree-spacer {
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.grid-id-badge {
+  color: var(--tag-project-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.grid-id-badge-link {
+  cursor: pointer;
+}
+
+.grid-id-badge-link:hover {
+  text-decoration: underline;
+}
+
+/* KT-043: 検索マッチ部分のハイライト（KT-066の検索パレットと同じ見た目に統一） */
+.grid-row mark {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.grid-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.grid-progress-badge {
+  background: var(--badge-numerator-bg);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  padding: 1px 5px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.grid-parent-hint {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid-desc-snippet,
+.grid-artifacts-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- フラグ列 --- */
+.grid-flags {
+  display: flex;
+  gap: 4px;
+}
+
+.grid-flag-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.85rem;
+  opacity: 1;
+  padding: 0;
+  line-height: 1;
+}
+
+.grid-flag-off {
+  opacity: 0.25;
+}
+
+.grid-flag-btn:hover {
+  opacity: 0.7;
+}
+
+/* --- セル編集 --- */
+.grid-edit-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+
+.grid-edit-textarea {
+  resize: none;
+  padding: 4px;
+}
+
+.grid-edit-select {
+  cursor: pointer;
+}
+
+/* --- フッター --- */
+.grid-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* --- 列オートフィルタ ポップオーバー --- */
+.grid-filter-popover {
+  position: fixed;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  padding: 8px;
+  min-width: 180px;
+  max-width: 280px;
+  z-index: 1300;
+}
+
+.grid-filter-popover-list {
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.grid-filter-popover-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text);
+  padding: 3px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.grid-filter-popover-item:hover {
+  background: var(--card-hover);
+}
+
+.grid-filter-popover-count {
+  color: var(--text-muted);
+  margin-left: auto;
+  font-size: 0.7rem;
+}
+
+.grid-filter-popover-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.grid-filter-popover-actions button {
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 0.72rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.grid-filter-popover-actions button:hover {
+  background: var(--card-hover);
+}
+
+.grid-filter-apply-btn {
+  background: var(--accent) !important;
+  color: #fff !important;
+  border-color: var(--accent) !important;
+}
+
+/* --- ヘッダーの一覧ボタン（search-open-btn等と同じ作法に揃える。KT-043バグ修正: 独自のpadding/font-sizeで
+   他のヘッダーボタンより大きくなっていた） --- */
+/* KT-185: 履歴（アクティビティー）ボタンも同じ見た目に揃える */
+.grid-view-open-btn,
+.activity-open-btn {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.grid-view-open-btn:hover,
+.activity-open-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+/* ============================================================================
+   KT-140: GitLab issue取り込み画面
+   ============================================================================ */
+
+.gitlab-import-open-btn {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+/* KT-140: GitLab公式ロゴ（タヌキアイコン, Wikimedia Commons File:GitLab_icon.svg経由で取得した公式素材）
+   出典: https://commons.wikimedia.org/wiki/File:GitLab_icon.svg */
+.gitlab-icon-inline {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  flex-shrink: 0;
+}
+
+.gitlab-icon-inline-small {
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+}
+
+/* KT-141: カードのGitLab issue番号バッジ（アイコン＋#番号）。クリックでissue画面へ遷移。 */
+.gitlab-issue-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--text-muted);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.gitlab-issue-badge:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.gitlab-issue-badge .gitlab-icon-inline {
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+}
+
+/* KT-162: カードのRedmineチケット番号バッジ（アイコン＋#番号）。クリックでチケット画面へ遷移。
+   .gitlab-issue-badgeと同じ見た目に統一する（アイコンだけredmine-icon.svgに差し替え）。 */
+.redmine-issue-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--text-muted);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.redmine-issue-badge:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.redmine-issue-badge .gitlab-icon-inline {
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+}
+
+/* KT-142: 詳細モーダルのGitLab issue紐付けアクション */
+.gitlab-link-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gitlab-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.gitlab-link-btn:hover {
+  border-color: var(--accent);
+}
+
+.gitlab-unlink-btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.gitlab-unlink-btn:hover {
+  color: var(--danger, #e5484d);
+  border-color: var(--danger, #e5484d);
+}
+
+/* KT-151: タスクからGitLab issueを新規作成するボタン */
+.gitlab-create-issue-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.gitlab-create-issue-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.gitlab-create-issue-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.gitlab-import-open-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.gitlab-import-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--modal-overlay);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  /* KT-142: 詳細モーダル(z-index:1000)の上から「issueを紐づける」ピッカーとして開けるよう、
+     二次モーダルと同格のz-indexにする（KT-140時点のメインボード起動(900)より手前が必要） */
+  z-index: 1100;
+}
+
+.gitlab-import-overlay.modal-visible {
+  display: flex;
+}
+
+.gitlab-import-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: 90vw;
+  max-width: 900px;
+  height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.gitlab-import-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.gitlab-import-header h3 {
+  font-size: 1rem;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.gitlab-import-project-select {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+/* KT-161: 取り込み画面ヘッダーに接続先のRedmineプロジェクト名称を表示
+   （今どのRedmineプロジェクトに繋がっているか一目で分かるように。URL表示はSettings画面で
+    既に設定済みのため重複を避け、日本語名称のみをリンクとして見せる） */
+.redmine-import-project-name {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.redmine-import-project-name:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.gitlab-import-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.gitlab-import-close:hover {
+  color: var(--text);
+}
+
+.gitlab-import-filters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  font-size: 0.85rem;
+}
+
+.gitlab-import-filters label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+/* KT-161: Redmineチケット取り込み画面のトラッカー絞り込みセレクト */
+.redmine-import-tracker-label {
+  cursor: default;
+}
+
+.redmine-import-tracker-select {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.gitlab-import-status {
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.gitlab-import-status.gitlab-import-status-error {
+  color: var(--danger, #e5484d);
+}
+
+.gitlab-import-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px;
+}
+
+.gitlab-import-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.gitlab-import-row:hover {
+  background: var(--card-hover, rgba(255, 255, 255, 0.04));
+}
+
+.gitlab-import-row.gitlab-import-row-imported {
+  opacity: 0.55;
+}
+
+.gitlab-import-row-checkbox {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.gitlab-import-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.gitlab-import-row-title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gitlab-import-row-iid {
+  font-family: monospace;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.gitlab-import-row-title {
+  font-weight: 500;
+}
+
+.gitlab-import-row-badge {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.gitlab-import-row-badge-closed {
+  color: var(--danger, #e5484d);
+}
+
+.gitlab-import-row-badge-epic {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.gitlab-import-row-badge-imported {
+  color: var(--success, #3fb950);
+  border-color: var(--success, #3fb950);
+}
+
+.gitlab-import-row-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.gitlab-import-children {
+  margin: 6px 0 0 0;
+  padding-left: 18px;
+  border-left: 1px dashed var(--border);
+}
+
+.gitlab-import-child-row {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: 2px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gitlab-import-empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.gitlab-import-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.gitlab-import-selected-count {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.gitlab-import-run-btn {
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gitlab-import-run-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* --- KT-172: 実行中ステータスバー（フッター固定） --- */
+.running-statusbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 20px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  min-height: 22px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.running-statusbar-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  /* kiroが飛んでいるイメージ: ふわふわ上下に浮かせる */
+  animation: kiro-run-float 1.8s ease-in-out infinite;
+}
+
+@keyframes kiro-run-float {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-3px) rotate(4deg); }
+}
+
+.running-statusbar-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.running-statusbar-list {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.running-statusbar-empty {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.running-statusbar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 2px 4px;
+  transition: background 0.15s ease;
+}
+
+.running-statusbar-item:hover {
+  background: var(--card-hover);
+}
+
+.running-statusbar-item .running-statusbar-id {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.running-statusbar-item .running-statusbar-title {
+  color: var(--text-muted);
+  /* KT-172: 3件くらい並走する想定で、タイトルは15文字前後で省略されるよう幅を絞る。
+     全角文字はフォントサイズ(0.75rem≒12px)とほぼ同幅のため、15文字≒180pxを目安に設定。 */
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+/* フッター内のスピナーは既存.running-spinnerのサイズをそのまま使う（margin-rightだけ0に） */
+.running-statusbar-item .running-spinner {
+  margin-right: 0;
+}
+
+/* --- KT-175: ステータスバーの一時お知らせ（config再読込の通知） --- */
+.statusbar-flash {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: statusbar-flash-in 0.25s ease-out;
+}
+
+/* 警告色（テーマ変数に警告色が無いため、ライト/ダーク両方で読めるアンバーを直指定） */
+.statusbar-flash-warn {
+  color: #e0a458;
+}
+
+@keyframes statusbar-flash-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   Activity View (KT-185 / 設計: ~/.kiro/backlog/decisions/KT-183.md)
+   ============================================================
+   作業履歴を時系列で辿るビュー。丸＋縦線のタイムライン。
+   サイズ・レイアウトの作法は一覧グリッド（.grid-modal-*）に合わせている。
+   行の高さは「10件程度が1画面に収まる」密度を狙って min-height 46px にしている。 */
+
+.activity-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--modal-overlay);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+}
+
+.activity-modal-overlay.modal-visible {
+  display: flex;
+}
+
+.activity-modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: 96vw;
+  height: 92vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+/* --- ヘッダー --- */
+.activity-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.activity-modal-header h3 {
+  font-size: 1rem;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.activity-header-controls {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.activity-period-select {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.activity-granularity {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.activity-gran-btn {
+  border: none;
+  background: var(--card);
+  color: var(--text-muted);
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border-right: 1px solid var(--border);
+}
+
+.activity-gran-btn:last-child {
+  border-right: none;
+}
+
+.activity-gran-btn:hover {
+  background: var(--card-hover);
+  color: var(--text);
+}
+
+.activity-gran-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.activity-reload-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.activity-reload-btn:hover {
+  background: var(--card-hover);
+  color: var(--text);
+}
+
+.activity-modal-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.activity-modal-close:hover {
+  color: var(--text);
+}
+
+/* --- 種別タブ ＋ WSチップ --- */
+.activity-filters {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.activity-tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.activity-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.activity-tab:hover {
+  color: var(--text);
+}
+
+.activity-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.activity-tab-count {
+  font-size: 0.72rem;
+  background: var(--card);
+  color: var(--text-muted);
+  border-radius: 9px;
+  padding: 1px 6px;
+}
+
+.activity-tab.active .activity-tab-count {
+  background: var(--accent);
+  color: #fff;
+}
+
+.activity-ws-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+}
+
+.activity-ws-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text-muted);
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.activity-ws-chip:hover {
+  background: var(--card-hover);
+  color: var(--text);
+}
+
+.activity-ws-chip.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--drop-highlight);
+}
+
+.activity-chip-count {
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+/* --- 本体 --- */
+.activity-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 20px 24px;
+  min-height: 0;
+}
+
+.activity-loading,
+.activity-error,
+.activity-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* --- フッター（件数・更新時刻） --- */
+.activity-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* --- タイムライン --- */
+/* 構造: .activity-timeline > .activity-group > (.activity-group-header + .activity-group-body)
+   日付（グループ）を親、イベント行を子とする入れ子にしている。
+   縦線は .activity-group-body の中だけに引くため、
+   (1) 折りたたんだグループに線が残らない (2) 日付から線が下に伸びる見え方になる。 */
+.activity-timeline {
+  position: relative;
+}
+
+/* 日付/週/月の見出し。行より左に出して「日付が親、タスクが子」の階層を見せる。
+   スクロール中も日付が見えるよう sticky にしている。 */
+.activity-group-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 14px 0 2px;
+  padding: 7px 6px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.activity-group:first-child .activity-group-header {
+  margin-top: 2px;
+}
+
+/* イベント行の入れ物。ここに縦線を引く（丸の中心とぴったり合わせる） */
+.activity-group-body {
+  position: relative;
+  padding-left: 44px;
+  padding-top: 4px;
+  padding-bottom: 8px;
+}
+
+.activity-group-body::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 10px;
+  width: 2px;
+  background: var(--border);
+}
+
+/* KT-187: 見出しクリックで開閉できることを示す */
+.activity-group-header {
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.activity-group-header:hover .activity-group-date {
+  color: var(--accent);
+}
+
+.activity-group-toggle {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  line-height: 1;
+  padding: 0 2px;
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.activity-group.group-collapsed .activity-group-date {
+  color: var(--text-muted);
+}
+
+/* 畳んだ見出しは間隔を詰めて並べる（全グループを畳むと日別サマリ一覧として読める）。
+   縦線は .activity-group-body の中だけに引いているため、畳んだ側に線は残らない。 */
+.activity-group.group-collapsed .activity-group-header {
+  margin: 2px 0;
+}
+
+.activity-collapse-all-btn {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.activity-collapse-all-btn:hover:not(:disabled) {
+  background: var(--card-hover);
+  color: var(--text);
+}
+
+/* 押しても何も起きない状態（全部畳み済み／畳んだものが無い）は見た目で示す */
+.activity-collapse-all-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.activity-group-date {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.activity-group-summary {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* --- 1イベントの行 --- */
+.activity-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.activity-row:hover {
+  background: var(--card);
+}
+
+.activity-row-clickable {
+  cursor: pointer;
+}
+
+.activity-dot {
+  position: absolute;
+  left: -44px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+  background: var(--card);
+  color: var(--text-muted);
+}
+
+.activity-dot svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.activity-dot-completed {
+  background: var(--badge-done-bg);
+  color: var(--badge-done-fg);
+}
+
+.activity-dot-deleted {
+  background: rgba(229, 115, 115, 0.16);
+  color: #e57373;
+}
+
+.activity-dot-transfer {
+  background: var(--tag-project-bg);
+  color: var(--tag-project-fg);
+}
+
+.activity-dot-decision {
+  background: var(--tag-category-bg);
+  color: var(--tag-category-fg);
+}
+
+.activity-dot-epic {
+  background: var(--drop-highlight);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.activity-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-row-line1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  min-width: 0;
+}
+
+.activity-row-line2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.activity-type-label {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.activity-row-completed .activity-type-label {
+  color: var(--badge-done-fg);
+  border-color: var(--badge-done-fg);
+}
+
+.activity-row-deleted .activity-type-label {
+  color: #e57373;
+  border-color: #e57373;
+}
+
+.activity-row-transfer .activity-type-label {
+  color: var(--tag-project-fg);
+  border-color: var(--tag-project-fg);
+}
+
+.activity-row-decision .activity-type-label {
+  color: var(--tag-category-fg);
+  border-color: var(--tag-category-fg);
+}
+
+.activity-row-epic .activity-type-label {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.activity-ws {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  background: var(--tag-project-bg);
+  color: var(--tag-project-fg);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.activity-id {
+  flex-shrink: 0;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.activity-id-none {
+  opacity: 0.5;
+}
+
+.activity-title {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-epic-count {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: var(--accent);
+  background: var(--drop-highlight);
+  border-radius: 9px;
+  padding: 1px 8px;
+}
+
+.activity-tag {
+  font-size: 0.7rem;
+  background: var(--tag-category-bg);
+  color: var(--tag-category-fg);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.activity-parent {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.7rem;
+  color: var(--accent);
+  background: var(--drop-highlight);
+  border-radius: 4px;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+
+.activity-parent:hover {
+  text-decoration: underline;
+}
+
+.activity-parent svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+}
+
+.activity-reason {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.activity-time {
+  flex-shrink: 0;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  min-width: 42px;
+  text-align: right;
+}
+
+/* 時刻が残っていない記録（h3単発の完了・決定記録）は薄く出して区別する */
+.activity-time-none {
+  opacity: 0.35;
+}
+
+/* --- EPICでまとめた子タスクのtree --- */
+.activity-epic-block {
+  margin-bottom: 2px;
+}
+
+.activity-children {
+  margin-left: 4px;
+  padding-left: 22px;
+  border-left: 1px dashed var(--border);
+}
+
+.activity-child-row {
+  min-height: 34px;
+  padding: 3px 10px;
+}
+
+.activity-child-row .activity-dot {
+  left: -33px;
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+
+.activity-child-row .activity-dot svg {
+  width: 11px;
+  height: 11px;
+}
+
+.activity-child-row .activity-row-line1 {
+  font-size: 0.8rem;
+}
+
+/* ============================================================
+   Activity Chart View (KT-188)
+   ============================================================
+   タイムラインと同じモーダル内で、表示形式トグルから切り替える俯瞰グラフ。
+   ボタン類はヘッダーの既存セグメント（.activity-gran-btn）の見た目を流用し、
+   メイン画面にボタンを増やさずモーダル内の切り替えだけで行き来できるようにしている。 */
+
+.activity-viewmode,
+.activity-chart-tabs {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.activity-chart-tabs {
+  gap: 0;
+}
+
+.activity-chart-body {
+  flex: 1;
+  overflow: auto;
+  padding: 20px 24px 24px;
+  min-height: 0;
+  display: none;
+}
+
+.activity-chart-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.activity-chart-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.activity-chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.activity-chart-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* --- ヒートマップ --- */
+.activity-heatmap-svg text {
+  fill: var(--text-muted);
+  font-size: 9px;
+}
+
+.activity-heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.activity-heatmap-legend-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--accent);
+  border: 1px solid var(--border);
+  display: inline-block;
+}
+
+/* --- スループット --- */
+.activity-throughput-svg text.activity-throughput-total {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.activity-throughput-svg text.activity-throughput-label {
+  fill: var(--text-muted);
+  font-size: 10px;
+}
+
+/* --- 構成比（ドーナツ） --- */
+.activity-composition-wrap {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.activity-composition-svg text.activity-composition-total-num {
+  fill: var(--text);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.activity-composition-svg text.activity-composition-total-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.activity-composition-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.activity-composition-count {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}

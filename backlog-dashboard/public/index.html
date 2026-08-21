@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backlog Dashboard</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-kiro-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-kiro-64.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon-kiro-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-top">
+      <h1>
+        <a class="app-logo-link" href="http://picsv5367.pic.melco.co.jp/powers/kiro-backlog-todo" target="_blank" rel="noopener noreferrer" title="GitLabリポジトリを開く">
+          <img src="BacklogDashboard-icon2-.png" alt="" class="app-icon">
+        </a>
+        <span class="app-title">
+          <span class="app-title-line1">Backlog</span>
+          <span class="app-title-line2 app-title-kiro">Dashboard</span>
+        </span>
+      </h1>
+      <div class="header-controls">
+        <div class="control-group">
+          <button class="search-open-btn" id="search-open-btn" title="タスク検索 (Ctrl+K)"><span class="ui-icon ui-icon-search" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m19.6 21l-6.3-6.3q-.75.6-1.725.95T9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l6.3 6.3zM9.5 14q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5T6.313 6.313T5 9.5t1.313 3.188T9.5 14"/></svg></span> 検索</button>
+          <button class="grid-view-open-btn" id="grid-view-open-btn" title="全タスク・グリッド一覧"><span class="ui-icon ui-icon-grid-view" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11V3h8v8zm0 10v-8h8v8zm10-10V3h8v8zm0 10v-8h8v8z"/></svg></span> 一覧</button>
+          <button class="activity-open-btn" id="activity-open-btn" title="アクティビティー（作業履歴を時系列で見る）"><span class="ui-icon ui-icon-history" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21q-3.45 0-6.012-2.288T3.05 13h2.025q.35 2.6 2.313 4.3T12 19q2.925 0 4.963-2.037T19 12t-2.037-4.963T12 5q-1.725 0-3.225.8T6.25 8H9v2H3V4h2v2.35q1.275-1.6 3.113-2.475T12 3q1.875 0 3.513.713t2.85 1.925t1.925 2.85T21 12t-.712 3.513t-1.925 2.85t-2.85 1.925T12 21m2.8-4.8L11 12.4V7h2v4.6l3.2 3.2z"/></svg></span> 履歴</button>
+        </div>
+        <div class="control-group">
+          <button class="gitlab-import-open-btn" id="gitlab-import-open-btn" title="GitLab issue取り込み"><img src="gitlab-icon.svg" alt="GitLab" class="gitlab-icon-inline"> Issue取り込み</button>
+          <button class="gitlab-import-open-btn" id="redmine-import-open-btn" title="Redmineチケット取り込み"><img src="redmine-icon.svg" alt="Redmine" class="gitlab-icon-inline"> チケット取り込み</button>
+        </div>
+        <div class="control-group">
+          <button class="today-filter-btn" id="today-filter-btn" title="今日やるフィルター"><span class="ui-icon ui-icon-pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m16 12l2 2v2h-5v6l-1 1l-1-1v-6H6v-2l2-2V5H7V3h10v2h-1z"/></svg></span><span class="today-pin-count" id="today-pin-count"></span></button>
+          <button class="swimlane-toggle-btn" id="swimlane-toggle-btn" title="レーン表示（today/thisweek/stock）"><span class="ui-icon ui-icon-pool" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21v-2q.95 0 1.425-.5T5.3 18t1.925.5t1.425.5t1.425-.5T12 18t1.925.5t1.425.5t1.425-.5T18.7 18t1.875.5T22 19v2q-1.475 0-1.937-.5T18.7 20t-1.425.5t-1.925.5t-1.925-.5T12 20t-1.425.5t-1.925.5t-1.925-.5T5.3 20t-1.363.5T2 21m0-4.5v-2q.95 0 1.425-.5t1.875-.5t1.938.5t1.412.5q.9 0 1.425-.5T12 13.5t1.925.5t1.425.5t1.425-.5t1.925-.5t1.875.5t1.425.5v2q-1.475 0-1.937-.5t-1.363-.5t-1.388.5t-1.962.5q-1.425 0-1.937-.5T12 15.5q-.95 0-1.412.5t-1.938.5t-1.963-.5t-1.387-.5t-1.362.5T2 16.5m4.9-5.1l3.325-3.325l-1-1q-.825-.825-1.75-1.2T5.2 5.5V3q1.875 0 3.1.413T10.7 5l6.4 6.4q-.425.275-.825.438T15.35 12q-.9 0-1.425-.5T12 11t-1.925.5t-1.425.5q-.525 0-.925-.162T6.9 11.4m11.575-7.663q.725.738.725 1.763q0 1.05-.725 1.775T16.7 8t-1.775-.725T14.2 5.5q0-1.025.725-1.763T16.7 3t1.775.738"/></svg></span> レーン</button>
+          <!-- KT-191: レーンの軸切替。レーン表示ONのときだけ出す。「ワークスペース」はAll Projects選択時のみ選べる（個別WS選択中はレーンが1本になり無意味なため） -->
+          <select class="lane-axis-select" id="lane-axis-select" title="レーンの軸" hidden>
+            <option value="flag">今日・今週・ストック</option>
+            <option value="project">ワークスペース</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <select class="filter-select" id="project-filter" title="Workspace filter">
+            <option value="">All Projects</option>
+          </select>
+          <select class="theme-select" id="theme-select" title="Theme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="system">System</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <span class="status" id="status">connecting...</span>
+          <button class="settings-btn" id="settings-btn" title="Settings"><span class="ui-icon ui-icon-settings" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m9.25 22l-.4-3.2q-.325-.125-.612-.3t-.563-.375L4.7 19.375l-2.75-4.75l2.575-1.95Q4.5 12.5 4.5 12.338v-.675q0-.163.025-.338L1.95 9.375l2.75-4.75l2.975 1.25q.275-.2.575-.375t.6-.3l.4-3.2h5.5l.4 3.2q.325.125.613.3t.562.375l2.975-1.25l2.75 4.75l-2.575 1.95q.025.175.025.338v.674q0 .163-.05.338l2.575 1.95l-2.75 4.75l-2.95-1.25q-.275.2-.575.375t-.6.3l-.4 3.2zm2.8-6.5q1.45 0 2.475-1.025T15.55 12t-1.025-2.475T12.05 8.5q-1.475 0-2.488 1.025T8.55 12t1.013 2.475T12.05 15.5"/></svg></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="header-workspaces">
+      <span id="project-badges" class="project-badges"></span>
+    </div>
+  </header>
+  <main class="board" id="board">
+    <!-- columns rendered by app.js -->
+  </main>
+
+  <!-- KT-172: 実行中タスクのステータスバー（フッター固定）。親タスク(EPIC)は表示対象外。 -->
+  <footer class="running-statusbar" id="running-statusbar">
+    <img src="kiro-run-icon.png" alt="" class="running-statusbar-icon">
+    <span class="running-statusbar-label">実行中</span>
+    <span class="running-statusbar-list" id="running-statusbar-list"></span>
+  </footer>
+
+  <!-- Settings Panel -->
+  <div class="settings-overlay" id="settings-overlay">
+    <div class="settings-panel settings-panel-wide">
+      <button class="settings-close" id="settings-close">&times;</button>
+      <h3>Settings</h3>
+      <div class="settings-columns">
+        <div class="settings-column">
+          <h4 class="settings-column-title">基本設定</h4>
+          <div class="settings-group">
+            <label>Theme</label>
+            <select id="settings-theme">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="system">System</option>
+            </select>
+          </div>
+          <div class="settings-group">
+            <label>Accent Color</label>
+            <input type="color" id="settings-accent" value="#7c8fff">
+          </div>
+        </div>
+
+        <div class="settings-column">
+          <h4 class="settings-column-title">GitLab連携</h4>
+          <div class="settings-group">
+            <label>ワークスペース</label>
+            <select id="gitlab-cfg-project"></select>
+          </div>
+          <div class="settings-group">
+            <label>プロジェクトURL（issueページ等のURLでもOK）</label>
+            <input type="text" id="gitlab-cfg-url" placeholder="https://gitlab.example.com/group/project">
+          </div>
+          <div class="gitlab-cfg-host-row" id="gitlab-cfg-host-row" hidden>
+            <span class="gitlab-cfg-host-label">ホスト</span>
+            <span class="gitlab-cfg-host-value" id="gitlab-cfg-host-value"></span>
+          </div>
+          <div class="settings-group">
+            <label>Personal Access Token（このホスト用）</label>
+            <input type="password" id="gitlab-cfg-token" placeholder="URLを入力すると状態が分かるよ">
+          </div>
+          <div class="gitlab-cfg-status" id="gitlab-cfg-status"></div>
+          <div class="gitlab-cfg-actions">
+            <button class="gitlab-cfg-save-btn" id="gitlab-cfg-save-btn">保存</button>
+          </div>
+        </div>
+
+        <div class="settings-column">
+          <h4 class="settings-column-title">Redmine連携</h4>
+          <div class="settings-group">
+            <label>ワークスペース</label>
+            <select id="redmine-cfg-project"></select>
+          </div>
+          <div class="settings-group">
+            <label>プロジェクトURL（チケット一覧ページ等のURLでもOK）</label>
+            <input type="text" id="redmine-cfg-url" placeholder="http://host/redmine/projects/xxx">
+          </div>
+          <div class="gitlab-cfg-host-row" id="redmine-cfg-host-row" hidden>
+            <span class="gitlab-cfg-host-label">ホスト</span>
+            <span class="gitlab-cfg-host-value" id="redmine-cfg-host-value"></span>
+          </div>
+          <div class="settings-group">
+            <label>APIキー（このホスト用）</label>
+            <input type="password" id="redmine-cfg-token" placeholder="URLを入力すると状態が分かるよ">
+          </div>
+          <div class="gitlab-cfg-status" id="redmine-cfg-status"></div>
+          <div class="gitlab-cfg-actions">
+            <button class="gitlab-cfg-save-btn" id="redmine-cfg-test-btn">接続テスト</button>
+            <button class="gitlab-cfg-save-btn" id="redmine-cfg-save-btn">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="gitlab-panel.js"></script>
+  <script src="gitlab-import.js"></script>
+  <script src="redmine-panel.js"></script>
+  <script src="redmine-import.js"></script>
+  <script src="app.js"></script>
+  <!-- KT-185: アクティビティービュー。app.js のグローバル関数（openCardDetail等）に依存するため後に読む -->
+  <script src="activity.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# リポジトリ内の改行は LF で保持し、チェックアウトでも LF にする。
+# Windows 前提のツールだが、PowerShell 5.1 / Windows Script Host はどちらも
+# LF 改行のスクリプトを問題なく実行できることを確認済み。
+* text=auto eol=lf
+
+# 念のため、テキストとして扱う拡張子を明示する
+*.md    text
+*.js    text
+*.json  text
+*.css   text
+*.html  text
+*.ps1   text
+*.vbs   text
